@@ -324,12 +324,20 @@ Cloudflare Turnstile for the contact form), so there are no inline styles or
 scripts. `site/generate.mjs` builds it into `site/dist/`: it fills in the app
 version from `package.json` and the full feature list from this README's
 *Features* section, converts `docs/screenshots/` to WebP (and fails if a size
-written in the HTML no longer matches), renders the OG image and the PNG icons,
-and writes `robots.txt`, `sitemap.xml` and `llms.txt`; the FAQ's structured data
-is read from the page itself.
+written in the HTML no longer matches), renders the PNG icons, gives the OG image
+a content-hash URL (social networks cache previews by image URL), and writes
+`robots.txt`, `sitemap.xml` and `llms.txt`; the FAQ's structured data is read
+from the page itself.
 
 ```sh
 cd site && npm ci && npm run generate
+```
+
+The OG image (`site/src/assets/og-image.png`, 1200x630) is committed. Its source
+is `site/og/og.html`; after changing it, re-render the PNG with Playwright:
+
+```sh
+docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$PWD":/repo -w /repo mcr.microsoft.com/playwright:v1.65.2-noble sh -c "npm i --prefix /tmp/pw playwright@1.65.2 >/dev/null && node site/og/render.mjs"
 ```
 
 GitLab CI runs the same on every push to `main` and rsyncs `site/dist/` to the
