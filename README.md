@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://dl24mon.reslab.pro"><img src="https://dl24mon.reslab.pro/assets/og-image.png" alt="Reslab DL24 Monitor: test batteries like a lab" width="100%"></a>
+<a href="https://dl24mon.reslab.pro"><img src="docs/banner.png" alt="Reslab DL24 Monitor: test batteries like a lab" width="100%"></a>
 
 # Reslab DL24 Monitor
 
