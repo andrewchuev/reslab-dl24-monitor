@@ -314,3 +314,29 @@ Pushing the tag runs GitLab CI's `trigger-github-release` job, which asks
 macOS (Intel + Apple Silicon), Linux, and the signed Android APK, cloning that
 exact tag from GitLab. Everything lands as a GitHub Release tagged
 `app-v<version>` — no manual GitHub-side step involved.
+
+## Website
+
+The product site, https://dl24mon.reslab.pro, is static: hand-written pages in
+`site/src/` (`index.html`, `privacy/`, one stylesheet, one script, self-hosted
+fonts, generated art in `assets/art/`). The CSP allows `'self'` only (plus
+Cloudflare Turnstile for the contact form), so there are no inline styles or
+scripts. `site/generate.mjs` builds it into `site/dist/`: it fills in the app
+version from `package.json` and the full feature list from this README's
+*Features* section, converts `docs/screenshots/` to WebP (and fails if a size
+written in the HTML no longer matches), renders the OG image and the PNG icons,
+and writes `robots.txt`, `sitemap.xml` and `llms.txt`; the FAQ's structured data
+is read from the page itself.
+
+```sh
+cd site && npm ci && npm run generate
+```
+
+GitLab CI runs the same on every push to `main` and rsyncs `site/dist/` to the
+server. The download links point at the files of the current version's GitHub
+Release, which the release build publishes a few minutes after the tag.
+
+The contact form posts to `/api/contact`, which nginx
+([deploy/nginx/dl24mon.reslab.pro.conf](deploy/nginx/dl24mon.reslab.pro.conf))
+passes to the shared `site-contact` service of the ResLab sites on the same host;
+it stores each message and forwards it to Telegram and/or by mail.
